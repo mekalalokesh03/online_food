@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link, useLocation } from "react-router-dom";
+import { useNavigate, Link, useLocation, useSearchParams } from "react-router-dom";
 import MainLayout from "../../layouts/MainLayout";
 import { login } from "../../services/authService";
 import { useAuth } from "../../context/AuthContext";
-import { FaEnvelope, FaLock, FaSignInAlt, FaUserShield, FaRedo, FaShieldAlt } from "react-icons/fa";
+import { FaEnvelope, FaLock, FaSignInAlt, FaUserShield, FaRedo, FaShieldAlt, FaCheckCircle } from "react-icons/fa";
 
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const isRegisteredRedirect = searchParams.get("registered") === "true";
   const from = location.state?.from?.pathname || "/";
 
   const { loginUser } = useAuth();
@@ -15,6 +17,9 @@ function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState(
+    isRegisteredRedirect ? "Account created successfully! Please log in with your credentials." : ""
+  );
 
   // CAPTCHA State
   const [captchaCode, setCaptchaCode] = useState("");
@@ -39,6 +44,7 @@ function Login() {
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
+    setSuccessMessage("");
     setCaptchaError("");
 
     // Validate CAPTCHA
@@ -55,9 +61,9 @@ function Login() {
       loginUser(data);
       setLoading(false);
       navigate(from, { replace: true });
-    } catch {
+    } catch (err) {
       setLoading(false);
-      setErrorMessage("Invalid email or password. Please try again.");
+      setErrorMessage(err.message || "Invalid email or password. Access denied.");
       generateCaptcha();
     }
   };
@@ -85,6 +91,12 @@ function Login() {
                 <h3 className="fw-bold text-dark mb-1">Welcome Back</h3>
                 <p className="text-muted small">Sign in securely to manage orders & food preferences</p>
               </div>
+
+              {successMessage && (
+                <div className="alert alert-success py-2 small rounded-3 mb-3 d-flex align-items-center gap-2">
+                  <FaCheckCircle /> {successMessage}
+                </div>
+              )}
 
               {errorMessage && (
                 <div className="alert alert-danger py-2 small rounded-3 mb-3">

@@ -2,7 +2,7 @@ import { useState } from "react";
 import MainLayout from "../../layouts/MainLayout";
 import { getOrders } from "../../services/orderService";
 import { formatCurrency, getStatusBadgeClass } from "../../utils/helpers";
-import { FaShoppingBag, FaSearch, FaBan, FaCheck, FaTruck, FaClock } from "react-icons/fa";
+import { FaShoppingBag, FaSearch, FaBan, FaCheck, FaTruck, FaClock, FaUser } from "react-icons/fa";
 
 function ManageOrders() {
   const [orders, setOrders] = useState(getOrders());
@@ -17,7 +17,10 @@ function ManageOrders() {
 
   const filteredOrders = orders.filter(o => {
     const matchesStatus = filterStatus === "ALL" || o.status.toUpperCase() === filterStatus;
-    const matchesSearch = o.id.toString().includes(searchQuery) || (o.restaurantName && o.restaurantName.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesSearch = o.id.toString().includes(searchQuery) ||
+      (o.restaurantName && o.restaurantName.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (o.customerName && o.customerName.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (o.userEmail && o.userEmail.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesStatus && matchesSearch;
   });
 
@@ -40,7 +43,7 @@ function ManageOrders() {
                 <input
                   type="text"
                   className="form-control bg-light border-0 shadow-none"
-                  placeholder="Search by order ID or restaurant..."
+                  placeholder="Search by order ID, customer name, or restaurant..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -71,6 +74,7 @@ function ManageOrders() {
                 <tr>
                   <th>Order ID</th>
                   <th>Date</th>
+                  <th>Customer Name</th>
                   <th>Restaurant / Items</th>
                   <th>Total Amount</th>
                   <th>Current Status</th>
@@ -82,6 +86,15 @@ function ManageOrders() {
                   <tr key={ord.id}>
                     <td className="fw-bold text-dark">#{ord.id}</td>
                     <td className="small text-muted">{ord.date}</td>
+                    <td className="fw-semibold text-dark">
+                      <div className="d-flex align-items-center gap-2">
+                        <FaUser className="text-danger small" />
+                        <div>
+                          <div>{ord.customerName || ord.userEmail?.split("@")[0] || "John Doe"}</div>
+                          {ord.userEmail && <small className="text-muted d-block">{ord.userEmail}</small>}
+                        </div>
+                      </div>
+                    </td>
                     <td>
                       <strong className="d-block text-dark">{ord.restaurantName || "FoodHub Kitchen"}</strong>
                       <small className="text-muted">{ord.items?.map(i => `${i.name} (x${i.quantity})`).join(", ")}</small>

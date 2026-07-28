@@ -7,8 +7,20 @@ import { FaArrowRight } from "react-icons/fa";
 function FeaturedRestaurants() {
   const [restaurants, setRestaurants] = useState([]);
 
-  useEffect(() => {
+  const loadData = () => {
     getRestaurants().then((data) => setRestaurants(data));
+  };
+
+  useEffect(() => {
+    loadData();
+
+    window.addEventListener("foodhub_restaurants_updated", loadData);
+    window.addEventListener("storage", loadData);
+
+    return () => {
+      window.removeEventListener("foodhub_restaurants_updated", loadData);
+      window.removeEventListener("storage", loadData);
+    };
   }, []);
 
   return (

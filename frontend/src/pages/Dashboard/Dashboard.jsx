@@ -32,9 +32,10 @@ function Dashboard() {
     setCustomers(getRegisteredMembers());
   }, []);
 
-  // Sync restaurant state to localStorage
+  // Sync restaurant state to localStorage and broadcast real-time update event
   useEffect(() => {
     localStorage.setItem("foodhub_admin_restaurants", JSON.stringify(restaurants));
+    window.dispatchEvent(new Event("foodhub_restaurants_updated"));
   }, [restaurants]);
 
   // Form State for Adding / Editing Food Item

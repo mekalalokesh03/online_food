@@ -2,12 +2,10 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import MainLayout from "../../layouts/MainLayout";
 import { register } from "../../services/authService";
-import { useAuth } from "../../context/AuthContext";
 import { FaUser, FaEnvelope, FaLock, FaUserPlus } from "react-icons/fa";
 
 function Register() {
   const navigate = useNavigate();
-  const { loginUser } = useAuth();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -21,10 +19,10 @@ function Register() {
     setErrorMessage("");
 
     try {
-      const data = await register({ fullName, email, password });
-      loginUser(data);
+      await register({ fullName, email, password });
       setLoading(false);
-      navigate("/restaurants");
+      // Redirect to login page requiring credentials entry
+      navigate("/login?registered=true", { replace: true });
     } catch {
       setLoading(false);
       setErrorMessage("Registration failed. Please try again.");
@@ -98,7 +96,7 @@ function Register() {
                 </div>
 
                 <button type="submit" className="btn btn-food w-100 py-2 fs-6 shadow-sm mb-3" disabled={loading}>
-                  {loading ? "Creating Account..." : "Sign Up"}
+                  {loading ? "Creating Account..." : "Register Account"}
                 </button>
               </form>
 

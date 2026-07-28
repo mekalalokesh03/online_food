@@ -1,7 +1,8 @@
 import api from "./api";
 
 const DEFAULT_MEMBERS = [
-  { id: 1, name: "Admin Manager", email: "admin@foodhub.com", role: "ROLE_ADMIN", ordersCount: 25, status: "Active" }
+  { id: 1, name: "Admin Manager", email: "admin@foodhub.com", password: "admin123", role: "ROLE_ADMIN", ordersCount: 25, status: "Active" },
+  { id: 2, name: "John Doe", email: "user@foodhub.com", password: "password123", role: "ROLE_USER", ordersCount: 8, status: "Active" }
 ];
 
 export const getRegisteredMembers = () => {
@@ -16,19 +17,25 @@ export const getRegisteredMembers = () => {
       return DEFAULT_MEMBERS;
     }
   }
+  // Initialize default members if first run
+  localStorage.setItem("foodhub_registered_members", JSON.stringify(DEFAULT_MEMBERS));
   return DEFAULT_MEMBERS;
 };
 
 export const addRegisteredMember = (member) => {
   const currentMembers = getRegisteredMembers();
-  // Check if member already exists
-  const existing = currentMembers.find(m => m.email?.toLowerCase() === member.email?.toLowerCase());
-  if (existing) return existing;
+  const emailLower = member.email?.toLowerCase();
+  
+  const existing = currentMembers.find(m => m.email?.toLowerCase() === emailLower);
+  if (existing) {
+    return existing;
+  }
 
   const newMember = {
     id: Math.floor(100 + Math.random() * 900),
     name: member.fullName || member.name || "Customer",
-    email: member.email,
+    email: emailLower,
+    password: member.password || "password123",
     role: member.role || "ROLE_USER",
     ordersCount: 0,
     status: "Active"
@@ -37,42 +44,6 @@ export const addRegisteredMember = (member) => {
   const updated = [...currentMembers, newMember];
   localStorage.setItem("foodhub_registered_members", JSON.stringify(updated));
   return newMember;
-};
-
-export const login = async (credentials) => {
-  try {
-    const response = await api.post("/auth/login", {
-      email: credentials.email,
-      password: credentials.password
-    });
-    if (response.data && response.data.token) {
-      localStorage.setItem("token", response.data.token);
-      const userObj = {
-        id: response.data.userId || 1,
-        name: response.data.fullName || (credentials.email.includes("admin") ? "Admin Manager" : "Customer"),
-        email: credentials.email,
-        role: response.data.role || (credentials.email.includes("admin") ? "ROLE_ADMIN" : "ROLE_USER"),
-        token: response.data.token
-      };
-      addRegisteredMember(userObj);
-      return userObj;
-    }
-  } catch {
-    console.warn("Backend auth offline. Proceeding with demo credentials.");
-  }
-
-  // Fallback Demo Login
-  const isAdmin = credentials.email.toLowerCase().includes("admin");
-  const userData = {
-    id: isAdmin ? 1 : 2,
-    name: isAdmin ? "Admin Manager" : "John Doe",
-    email: credentials.email,
-    role: isAdmin ? "ROLE_ADMIN" : "ROLE_USER",
-    token: "demo-jwt-token-foodhub"
-  };
-  localStorage.setItem("token", userData.token);
-  addRegisteredMember(userData);
-  return userData;
 };
 
 export const register = async (userData) => {
@@ -87,23 +58,73 @@ export const register = async (userData) => {
       addRegisteredMember({
         fullName: userData.fullName || userData.name,
         email: userData.email,
+        password: userData.password,
         role: "ROLE_USER"
       });
       return response.data;
     }
   } catch {
-    console.warn("Backend registration offline. Simulating registration.");
+    console.warn("Backend registration offline. Persisting locally.");
   }
 
-  const newRegisteredUser = {
-    id: Math.floor(Math.random() * 1000),
-    name: userData.fullName || userData.name,
+  const newRegisteredUser = addRegisteredMember({
+    fullName: userData.fullName || userData.name,
     email: userData.email,
+    password: userData.password,
     role: "ROLE_USER"
+  });
+
+  return newRegisteredUser;
+};
+
+export const login = async (credentials) => {
+  const emailInput = credentials.email?.trim().toLowerCase();
+  const passwordInput = credentials.password?.trim();
+
+  // Check Spring Boot API first
+  try {
+    const response = await api.post("/auth/login", {
+      email: emailInput,
+      password: passwordInput
+    });
+    if (response.data && response.data.token) {
+      localStorage.setItem("token", response.data.token);
+      const userObj = {
+        id: response.data.userId || 1,
+        name: response.data.fullName || (emailInput.includes("admin") ? "Admin Manager" : "Customer"),
+        email: emailInput,
+        role: response.data.role || (emailInput.includes("admin") ? "ROLE_ADMIN" : "ROLE_USER"),
+        token: response.data.token
+      };
+      return userObj;
+    }
+  } catch {
+    console.warn("Backend auth offline. Validating registered accounts.");
+  }
+
+  // Strict verification against registered users list
+  const members = getRegisteredMembers();
+  const foundUser = members.find(m => m.email?.toLowerCase() === emailInput);
+
+  if (!foundUser) {
+    throw new Error("No account found with this email address. Please register first.");
+  }
+
+  if (foundUser.password !== passwordInput) {
+    throw new Error("Invalid password. Access denied.");
+  }
+
+  const userData = {
+    id: foundUser.id,
+    name: foundUser.name,
+    email: foundUser.email,
+    role: foundUser.role,
+    token: "demo-jwt-token-foodhub-" + foundUser.id
   };
 
-  addRegisteredMember(newRegisteredUser);
-  return newRegisteredUser;
+  localStorage.setItem("token", userData.token);
+  localStorage.setItem("foodhub_user", JSON.stringify(userData));
+  return userData;
 };
 
 export const logout = () => {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import MainLayout from "../../layouts/MainLayout";
 import RestaurantCard from "../../components/RestaurantCard/RestaurantCard";
@@ -18,18 +18,30 @@ function Restaurants() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all"); // "all", "dishes", "restaurants"
 
+  const fetchRestaurants = useCallback(() => {
+    setLoading(true);
+    searchRestaurants(selectedCategory, search).then((data) => {
+      setRestaurants(data);
+      setLoading(false);
+    });
+  }, [selectedCategory, search]);
+
   useEffect(() => {
     setSearch(initialQuery);
     setSelectedCategory(initialCategory);
   }, [initialQuery, initialCategory]);
 
   useEffect(() => {
-    setLoading(true);
-    searchRestaurants(selectedCategory, search).then((data) => {
-      setRestaurants(data);
-      setLoading(false);
-    });
-  }, [search, selectedCategory]);
+    fetchRestaurants();
+
+    window.addEventListener("foodhub_restaurants_updated", fetchRestaurants);
+    window.addEventListener("storage", fetchRestaurants);
+
+    return () => {
+      window.removeEventListener("foodhub_restaurants_updated", fetchRestaurants);
+      window.removeEventListener("storage", fetchRestaurants);
+    };
+  }, [fetchRestaurants]);
 
   // Extract all food items matching selectedCategory & search query
   const filteredFoodItems = useMemo(() => {
