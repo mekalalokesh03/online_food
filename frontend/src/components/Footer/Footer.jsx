@@ -1,10 +1,57 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaUtensils, FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt } from "react-icons/fa";
+import { FaUtensils, FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt, FaPaperPlane, FaCheck } from "react-icons/fa";
 
 function Footer() {
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (email) {
+      setSubscribed(true);
+      setEmail("");
+      setTimeout(() => setSubscribed(false), 5000);
+    }
+  };
+
   return (
-    <footer className="bg-dark text-white pt-5 pb-4 mt-auto w-100">
+    <footer className="bg-dark text-white pt-5 pb-4 mt-auto w-100 border-top border-secondary">
       <div className="container-fluid container-lg">
+        {/* Newsletter Bar */}
+        <div className="card border-0 bg-secondary bg-opacity-25 text-white rounded-4 p-4 mb-5 shadow">
+          <div className="row align-items-center g-3">
+            <div className="col-lg-6">
+              <h4 className="fw-bold mb-1 d-flex align-items-center gap-2 text-white">
+                <FaPaperPlane className="text-danger" /> Subscribe for Exclusive Food Coupons!
+              </h4>
+              <p className="mb-0 text-white-50 small">Get up to 50% OFF on your first food orders with promo code <strong>FOODHUB50</strong>.</p>
+            </div>
+            <div className="col-lg-6">
+              {subscribed ? (
+                <div className="alert alert-success text-success fw-bold mb-0 d-flex align-items-center gap-2 rounded-3 py-2">
+                  <FaCheck /> Thank you for subscribing! Check your inbox for secret discount codes.
+                </div>
+              ) : (
+                <form onSubmit={handleSubscribe} className="d-flex gap-2">
+                  <input
+                    type="email"
+                    className="form-control border-0 shadow-none text-dark"
+                    placeholder="Enter your email address..."
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                  <button type="submit" className="btn btn-danger px-4 fw-semibold text-nowrap">
+                    Subscribe
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Main Footer Content */}
         <div className="row g-4">
           {/* Brand & Mission */}
           <div className="col-lg-3 col-md-6">
@@ -14,10 +61,10 @@ function Footer() {
               </span>
               Food<span className="text-danger">Hub</span>
             </Link>
-            <p className="text-muted small mb-3">
-              FoodHub delivers fresh, piping-hot meals from your favorite top-rated restaurants straight to your doorstep in 30 minutes. 100% hygiene certified.
+            <p className="text-white-50 small mb-3">
+              FoodHub delivers fresh, piping-hot meals from top-rated restaurants straight to your doorstep in 30 minutes. 100% hygiene certified.
             </p>
-            <div className="small text-muted d-flex align-items-center gap-2 mb-3">
+            <div className="small text-white-50 d-flex align-items-center gap-2 mb-3">
               <FaShieldAlt className="text-success" /> FSSAI Lic #10019042001234
             </div>
             <div className="d-flex gap-2">
@@ -40,19 +87,19 @@ function Footer() {
           <div className="col-lg-2 col-md-6 col-6">
             <h6 className="text-white mb-3 fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>Quick Links</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 small">
-              <li><Link to="/" className="text-muted text-decoration-none hover-white">Home</Link></li>
-              <li><Link to="/restaurants" className="text-muted text-decoration-none hover-white">Explore Restaurants</Link></li>
-              <li><Link to="/cart" className="text-muted text-decoration-none hover-white">Shopping Cart</Link></li>
-              <li><Link to="/orders" className="text-muted text-decoration-none hover-white">Real-Time Tracking</Link></li>
-              <li><Link to="/profile" className="text-muted text-decoration-none hover-white">User Profile & Wishlist</Link></li>
-              <li><Link to="/dashboard" className="text-muted text-decoration-none hover-white">Admin Dashboard</Link></li>
+              <li><Link to="/" className="text-white-50 text-decoration-none hover-white">Home</Link></li>
+              <li><Link to="/restaurants" className="text-white-50 text-decoration-none hover-white">Explore Restaurants</Link></li>
+              <li><Link to="/cart" className="text-white-50 text-decoration-none hover-white">Shopping Cart</Link></li>
+              <li><Link to="/orders" className="text-white-50 text-decoration-none hover-white">Real-Time Tracking</Link></li>
+              <li><Link to="/profile" className="text-white-50 text-decoration-none hover-white">User Profile & Wishlist</Link></li>
+              <li><Link to="/dashboard" className="text-white-50 text-decoration-none hover-white">Admin Dashboard</Link></li>
             </ul>
           </div>
 
           {/* Popular Cuisines */}
           <div className="col-lg-2 col-md-6 col-6">
             <h6 className="text-white mb-3 fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>Top Cuisines</h6>
-            <ul className="list-unstyled d-flex flex-column gap-2 small text-muted">
+            <ul className="list-unstyled d-flex flex-column gap-2 small text-white-50">
               <li>Hyderabadi Dum Biryani</li>
               <li>Italian Cheese Pizzas</li>
               <li>Gourmet Burgers</li>
@@ -66,7 +113,7 @@ function Footer() {
           {/* Cities We Serve */}
           <div className="col-lg-2 col-md-6">
             <h6 className="text-white mb-3 fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>Cities Served</h6>
-            <ul className="list-unstyled d-flex flex-column gap-2 small text-muted">
+            <ul className="list-unstyled d-flex flex-column gap-2 small text-white-50">
               <li>Hyderabad</li>
               <li>Bengaluru</li>
               <li>Mumbai</li>
@@ -79,8 +126,8 @@ function Footer() {
 
           {/* Contact & Support */}
           <div className="col-lg-3 col-md-6">
-            <h6 className="text-white mb-3 fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>24x7 Support</h6>
-            <ul className="list-unstyled d-flex flex-column gap-2 small text-muted">
+            <h6 className="text-white mb-3 fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>24x7 Support Helpline</h6>
+            <ul className="list-unstyled d-flex flex-column gap-2 small text-white-50">
               <li className="d-flex align-items-center gap-2">
                 <FaMapMarkerAlt className="text-danger" /> Hitech City, Hyderabad, TG, India
               </li>
@@ -96,7 +143,7 @@ function Footer() {
 
         <hr className="my-4 border-secondary" />
 
-        <div className="row align-items-center small text-muted">
+        <div className="row align-items-center small text-white-50">
           <div className="col-md-6 text-center text-md-start mb-2 mb-md-0">
             © {new Date().getFullYear()} FoodHub Technologies Inc. All rights reserved.
           </div>
