@@ -54,11 +54,13 @@ function Navbar() {
                 Restaurants
               </NavLink>
             </li>
-            <li className="nav-item">
-              <NavLink className="nav-link nav-link-custom" to="/orders" onClick={closeNav}>
-                Orders
-              </NavLink>
-            </li>
+            {!(user?.role === 'ROLE_ADMIN' || user?.email?.includes("admin")) && (
+              <li className="nav-item">
+                <NavLink className="nav-link nav-link-custom" to="/orders" onClick={closeNav}>
+                  Orders
+                </NavLink>
+              </li>
+            )}
           </ul>
 
           {/* Right Action Items */}

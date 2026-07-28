@@ -224,36 +224,7 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* 4 Dynamic KPI Summary Cards */}
-        <div className="row g-3 mb-4">
-          <div className="col-12 col-sm-6 col-lg-3">
-            <div className="card border-0 shadow-sm rounded-4 p-3 bg-white">
-              <small className="text-muted fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>TOTAL REVENUE</small>
-              <h2 className="fw-bold text-success mt-1 mb-0">{formatCurrency(dynamicRevenue)}</h2>
-            </div>
-          </div>
 
-          <div className="col-12 col-sm-6 col-lg-3">
-            <div className="card border-0 shadow-sm rounded-4 p-3 bg-white">
-              <small className="text-muted fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>TOTAL ORDERS</small>
-              <h2 className="fw-bold text-primary mt-1 mb-0">{dynamicOrdersCount}</h2>
-            </div>
-          </div>
-
-          <div className="col-12 col-sm-6 col-lg-3">
-            <div className="card border-0 shadow-sm rounded-4 p-3 bg-white">
-              <small className="text-muted fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>FOOD ITEMS</small>
-              <h2 className="fw-bold text-warning mt-1 mb-0">{dynamicFoodItemsCount}</h2>
-            </div>
-          </div>
-
-          <div className="col-12 col-sm-6 col-lg-3">
-            <div className="card border-0 shadow-sm rounded-4 p-3 bg-white">
-              <small className="text-muted fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>CUSTOMERS</small>
-              <h2 className="fw-bold text-info mt-1 mb-0">{dynamicCustomersCount}</h2>
-            </div>
-          </div>
-        </div>
 
         {/* Registered Customer Details Section */}
         {activeView === "customers" ? (

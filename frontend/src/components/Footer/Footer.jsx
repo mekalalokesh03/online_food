@@ -18,38 +18,7 @@ function Footer() {
   return (
     <footer className="bg-dark text-white pt-5 pb-4 mt-auto w-100">
       <div className="container-fluid container-lg">
-        {/* Newsletter Banner Row */}
-        <div className="card border-0 bg-danger text-white rounded-4 p-4 mb-5 shadow-lg">
-          <div className="row align-items-center g-3">
-            <div className="col-lg-6">
-              <h4 className="fw-bold mb-1 d-flex align-items-center gap-2">
-                <FaPaperPlane /> Subscribe for Exclusive Discounts & Coupons!
-              </h4>
-              <p className="mb-0 text-white-50 small">Get up to 50% OFF on your first 3 food orders with coupon code <strong>FOODHUB50</strong>.</p>
-            </div>
-            <div className="col-lg-6">
-              {subscribed ? (
-                <div className="alert alert-light text-success fw-bold mb-0 d-flex align-items-center gap-2 rounded-3">
-                  <FaCheck /> Thank you for subscribing! Check your email for special promo codes.
-                </div>
-              ) : (
-                <form onSubmit={handleSubscribe} className="d-flex gap-2">
-                  <input
-                    type="email"
-                    className="form-control form-control-lg border-0 shadow-none"
-                    placeholder="Enter your email address..."
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                  <button type="submit" className="btn btn-dark btn-lg px-4 fw-semibold">
-                    Subscribe
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        </div>
+
 
         {/* Main Footer Links */}
         <div className="row g-4">
