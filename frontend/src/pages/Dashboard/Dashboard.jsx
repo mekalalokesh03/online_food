@@ -4,6 +4,7 @@ import MainLayout from "../../layouts/MainLayout";
 import { MOCK_RESTAURANTS, CATEGORIES } from "../../utils/constants";
 import { getOrders } from "../../services/orderService";
 import { formatCurrency } from "../../utils/helpers";
+import { getRegisteredMembers } from "../../services/authService";
 import { FaTag, FaBoxOpen, FaUserFriends, FaEye, FaEdit, FaTrash, FaPlus, FaUpload, FaUserShield, FaUserCheck, FaStore } from "react-icons/fa";
 
 const FALLBACK_DISH_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600";
@@ -24,23 +25,17 @@ function Dashboard() {
   const [selectedRestaurantId, setSelectedRestaurantId] = useState(1);
   const [activeView, setActiveView] = useState("menu"); // "menu" or "customers"
   const [orders, setOrders] = useState([]);
+  const [customers, setCustomers] = useState([]);
 
   useEffect(() => {
     setOrders(getOrders());
+    setCustomers(getRegisteredMembers());
   }, []);
 
   // Sync restaurant state to localStorage
   useEffect(() => {
     localStorage.setItem("foodhub_admin_restaurants", JSON.stringify(restaurants));
   }, [restaurants]);
-
-  // Dynamic Customers State
-  const [customers] = useState([
-    { id: 1, name: "Admin Manager", email: "admin@foodhub.com", role: "ROLE_ADMIN", ordersCount: 25, status: "Active" },
-    { id: 2, name: "John Doe", email: "john@foodhub.com", role: "ROLE_USER", ordersCount: 8, status: "Active" },
-    { id: 3, name: "Sarah Smith", email: "sarah@foodhub.com", role: "ROLE_USER", ordersCount: 14, status: "Active" },
-    { id: 4, name: "Alex Johnson", email: "alex@foodhub.com", role: "ROLE_USER", ordersCount: 3, status: "Active" }
-  ]);
 
   // Form State for Adding / Editing Food Item
   const [name, setName] = useState("");
