@@ -1,26 +1,10 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaUtensils, FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt, FaPaperPlane, FaCheck } from "react-icons/fa";
+import { FaUtensils, FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt } from "react-icons/fa";
 
 function Footer() {
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (email) {
-      setSubscribed(true);
-      setEmail("");
-      setTimeout(() => setSubscribed(false), 5000);
-    }
-  };
-
   return (
     <footer className="bg-dark text-white pt-5 pb-4 mt-auto w-100">
       <div className="container-fluid container-lg">
-
-
-        {/* Main Footer Links */}
         <div className="row g-4">
           {/* Brand & Mission */}
           <div className="col-lg-3 col-md-6">
@@ -72,9 +56,10 @@ function Footer() {
               <li>Hyderabadi Dum Biryani</li>
               <li>Italian Cheese Pizzas</li>
               <li>Gourmet Burgers</li>
-              <li>Crispy Fried Chicken</li>
               <li>Indo-Chinese Noodles</li>
-              <li>Desserts & Shakes</li>
+              <li>Desserts & Sweets</li>
+              <li>Baskin Robbins Ice Creams</li>
+              <li>Chilled Cool Drinks</li>
             </ul>
           </div>
 
@@ -88,12 +73,13 @@ function Footer() {
               <li>Delhi NCR</li>
               <li>Chennai</li>
               <li>Pune</li>
+              <li>Kolkata</li>
             </ul>
           </div>
 
           {/* Contact & Support */}
           <div className="col-lg-3 col-md-6">
-            <h6 className="text-white mb-3 fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>24x7 Customer Support</h6>
+            <h6 className="text-white mb-3 fw-bold text-uppercase" style={{ letterSpacing: "0.5px" }}>24x7 Support</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 small text-muted">
               <li className="d-flex align-items-center gap-2">
                 <FaMapMarkerAlt className="text-danger" /> Hitech City, Hyderabad, TG, India

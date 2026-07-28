@@ -23,7 +23,7 @@ function Restaurants() {
 
   useEffect(() => {
     setLoading(true);
-    searchRestaurants(search, selectedCategory).then((data) => {
+    searchRestaurants(selectedCategory, search).then((data) => {
       setRestaurants(data);
       setLoading(false);
     });

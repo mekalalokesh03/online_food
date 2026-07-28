@@ -16,7 +16,24 @@ const getSavedAdminRestaurants = () => {
   return MOCK_RESTAURANTS;
 };
 
-export const getRestaurants = async (category = "all", searchQuery = "") => {
+export const getRestaurants = async (arg1 = "all", arg2 = "") => {
+  let category = "all";
+  let searchQuery = "";
+
+  // Flexible argument handling for (category, search) or (search, category)
+  if (typeof arg1 === "string" && typeof arg2 === "string") {
+    if (CATEGORIES.some(c => c.id === arg1)) {
+      category = arg1;
+      searchQuery = arg2;
+    } else if (CATEGORIES.some(c => c.id === arg2)) {
+      category = arg2;
+      searchQuery = arg1;
+    } else {
+      category = arg1;
+      searchQuery = arg2;
+    }
+  }
+
   let dataset = getSavedAdminRestaurants();
 
   try {
@@ -31,17 +48,24 @@ export const getRestaurants = async (category = "all", searchQuery = "") => {
   }
 
   let result = [...dataset];
+
   if (category && category !== "all") {
-    result = result.filter(r => r.category === category || r.menu?.some(m => m.category === category));
+    const catLower = category.toLowerCase();
+    result = result.filter(r =>
+      r.category?.toLowerCase() === catLower ||
+      r.menu?.some(m => m.category?.toLowerCase() === catLower)
+    );
   }
-  if (searchQuery) {
-    const q = searchQuery.toLowerCase();
+
+  if (searchQuery && searchQuery.trim()) {
+    const q = searchQuery.toLowerCase().trim();
     result = result.filter(r =>
       r.name.toLowerCase().includes(q) ||
       r.cuisine.toLowerCase().includes(q) ||
-      r.menu?.some(m => m.name.toLowerCase().includes(q))
+      r.menu?.some(m => m.name.toLowerCase().includes(q) || m.category?.toLowerCase().includes(q))
     );
   }
+
   return result;
 };
 
