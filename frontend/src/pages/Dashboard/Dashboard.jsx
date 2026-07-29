@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import MainLayout from "../../layouts/MainLayout";
 import { MOCK_RESTAURANTS, CATEGORIES } from "../../utils/constants";
@@ -27,10 +27,20 @@ function Dashboard() {
   const [orders, setOrders] = useState([]);
   const [customers, setCustomers] = useState([]);
 
-  useEffect(() => {
+  const loadOrdersAndCustomers = useCallback(() => {
     setOrders(getOrders());
     setCustomers(getRegisteredMembers());
   }, []);
+
+  useEffect(() => {
+    loadOrdersAndCustomers();
+    window.addEventListener("foodhub_orders_updated", loadOrdersAndCustomers);
+    window.addEventListener("storage", loadOrdersAndCustomers);
+    return () => {
+      window.removeEventListener("foodhub_orders_updated", loadOrdersAndCustomers);
+      window.removeEventListener("storage", loadOrdersAndCustomers);
+    };
+  }, [loadOrdersAndCustomers]);
 
   // Sync restaurant state to localStorage and broadcast real-time update event
   useEffect(() => {

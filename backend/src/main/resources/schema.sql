@@ -29,13 +29,19 @@ CREATE TABLE IF NOT EXISTS foods (
 
 CREATE TABLE IF NOT EXISTS orders (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    customer_name VARCHAR(255),
+    user_email VARCHAR(255),
+    phone VARCHAR(100),
     restaurant_name VARCHAR(255),
-    total_amount DOUBLE,
-    status VARCHAR(100),
-    delivery_address VARCHAR(500),
-    payment_method VARCHAR(100),
-    order_date VARCHAR(255),
-    user_email VARCHAR(255)
+    subtotal DOUBLE DEFAULT 0.0,
+    delivery_fee DOUBLE DEFAULT 0.0,
+    tax DOUBLE DEFAULT 0.0,
+    discount DOUBLE DEFAULT 0.0,
+    total_amount DOUBLE DEFAULT 0.0,
+    status VARCHAR(100) DEFAULT 'Preparing',
+    delivery_address TEXT,
+    payment_method VARCHAR(100) DEFAULT 'COD',
+    order_date VARCHAR(255)
 );
 
 CREATE TABLE IF NOT EXISTS order_items (

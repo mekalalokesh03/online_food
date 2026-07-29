@@ -3,6 +3,7 @@ package com.example.backend.entity;
 import java.util.Collection;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -35,6 +36,13 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+
+    @JsonProperty("name")
+    public void setName(String name) {
+        if (this.fullName == null || this.fullName.isEmpty()) {
+            this.fullName = name;
+        }
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

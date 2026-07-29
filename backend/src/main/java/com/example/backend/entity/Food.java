@@ -1,5 +1,6 @@
 package com.example.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
@@ -19,12 +20,15 @@ public class Food {
     @Column(nullable = false)
     private Double price;
 
+    @JsonProperty("isVeg")
     private Boolean isVeg = true;
 
+    @JsonProperty("isAvailable")
     private Boolean isAvailable = true;
 
     private Double rating = 4.5;
 
+    @Column(length = 1000)
     private String image;
 
     private String category;

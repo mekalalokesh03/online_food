@@ -1,18 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import MainLayout from "../../layouts/MainLayout";
-import { getOrders } from "../../services/orderService";
+import { getOrders, updateOrderStatusLocal } from "../../services/orderService";
 import { formatCurrency, getStatusBadgeClass } from "../../utils/helpers";
 import { FaShoppingBag, FaSearch, FaBan, FaCheck, FaTruck, FaClock, FaUser } from "react-icons/fa";
 
 function ManageOrders() {
-  const [orders, setOrders] = useState(getOrders());
+  const [orders, setOrders] = useState([]);
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
+  const loadOrders = useCallback(() => {
+    setOrders(getOrders());
+  }, []);
+
+  useEffect(() => {
+    loadOrders();
+    window.addEventListener("foodhub_orders_updated", loadOrders);
+    window.addEventListener("storage", loadOrders);
+    return () => {
+      window.removeEventListener("foodhub_orders_updated", loadOrders);
+      window.removeEventListener("storage", loadOrders);
+    };
+  }, [loadOrders]);
+
   const updateStatus = (id, newStatus) => {
-    const updated = orders.map(o => o.id === id ? { ...o, status: newStatus } : o);
+    const updated = updateOrderStatusLocal(id, newStatus);
     setOrders(updated);
-    localStorage.setItem("foodhub_user_orders", JSON.stringify(updated));
   };
 
   const filteredOrders = orders.filter(o => {
@@ -29,7 +42,7 @@ function ManageOrders() {
       <div className="container-fluid container-lg py-5">
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h2 className="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-            <FaShoppingBag className="text-danger" /> Admin Order Management
+            <FaShoppingBag className="text-danger" /> Admin Order Management ({orders.length} Orders)
           </h2>
           <span className="badge bg-danger fs-6 px-3 py-2">Admin Portal</span>
         </div>
@@ -85,7 +98,7 @@ function ManageOrders() {
                 {filteredOrders.map((ord) => (
                   <tr key={ord.id}>
                     <td className="fw-bold text-dark">#{ord.id}</td>
-                    <td className="small text-muted">{ord.date}</td>
+                    <td className="small text-muted">{ord.date || ord.orderDate}</td>
                     <td className="fw-semibold text-dark">
                       <div className="d-flex align-items-center gap-2">
                         <FaUser className="text-danger small" />
